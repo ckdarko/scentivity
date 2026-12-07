@@ -24,10 +24,10 @@
     'Massive end-of-year sale coming!'
   ];
   const scrollTextAfter = [
-    'WELCOME BACK!',
-    'Scentivity reopened 1 December 2026',
-    'Massive end-of-year sale',
-    'Shop your favourite scents!'
+    'HOLIDAY SALE IS HERE! ✨',
+    'Make December smell amazing with Scentivity 💖',
+    'End-of-year scents, gifts & sweet deals 🎁',
+    'Shop your favourites today! 🛍️'
   ];
 
   function renderMarquee(paused) {
@@ -37,10 +37,10 @@
       bar.className = 'scentivity-holiday-marquee';
       bar.id = 'scentivityHolidayMarquee';
       bar.setAttribute('role', 'status');
-      bar.setAttribute('aria-label', paused ? breakMessage : 'Scentivity is open. End-of-year sale.');
+      bar.setAttribute('aria-label', paused ? breakMessage : 'Scentivity holiday sale is here.');
       document.body.insertBefore(bar, document.body.firstChild);
     }
-    bar.setAttribute('aria-label', paused ? breakMessage : 'Scentivity has reopened. Our end-of-year sale is here.');
+    bar.setAttribute('aria-label', paused ? breakMessage : 'Scentivity holiday sale is here. Shop your favourite scents and gifts.');
     const repeated = () => '<div class="scentivity-holiday-marquee__group" aria-hidden="true">' +
       contents.map(text => '<span class="scentivity-holiday-marquee__dot">✦</span><span>' + text + '</span>').join('') +
       '</div>';
@@ -62,9 +62,9 @@
         '<h2>We’re taking a short break</h2>' +
         '<p>Orders are paused <strong>15–30 November 2026</strong>. Feel free to browse our products while we’re away.</p>' +
         '<p><strong>We resume 1 December 2026</strong> with a massive end-of-year sale!</p>'
-      : '<p class="scentivity-holiday-notice__eyebrow">Welcome back</p>' +
-        '<h2>We’ve reopened for orders!</h2>' +
-        '<p>Shopping resumed on <strong>1 December 2026</strong>. Explore our end-of-year sale and favourite scents.</p>';
+      : '<p class="scentivity-holiday-notice__eyebrow">December just got sweeter! ✨</p>' +
+        '<h2>Unwrap sweet scents & holiday deals! 🎁💖</h2>' +
+        '<p>It’s the season to smell amazing! Explore our end-of-year sale, discover your favourite fragrances and body-care treats, and find a little something special for everyone on your gift list. 🛍️✨</p>';
     // Image is optimised WebP from the supplied notice. Its file is a new root asset,
     // not a replacement for anything in assets/products/uploads.
     const image = paused
