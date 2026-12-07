@@ -227,9 +227,7 @@
         mainCategory: cleanText(item.mainCategory),
         subCategory: cleanText(item.subCategory),
         itemType: cleanText(item.itemType || 'product'),
-        includedItems: cleanText(item.includedItems),
-        originalPriceText: cleanText(item.originalPriceText),
-        discountText: cleanText(item.discountText)
+        includedItems: cleanText(item.includedItems)
       })),
       subtotalGHS,
       totalGHS: subtotalGHS,
@@ -247,18 +245,15 @@
     if (!response.ok || !result.authorization_url) {
       throw new Error(result.error || 'Online payment is not ready yet. Please check Paystack setup.');
     }
-    // Persist the server-verified charge, not the undiscounted browser cart total.
+    // Persist current server-verified catalogue prices, without seasonal discounts.
     const receipt = {
       ...order,
       items: Array.isArray(result.priced_items) ? result.priced_items.map(item => ({
         ...item,
-        originalPriceText: Number(item.discountedUnitPrice) < Number(item.unitPrice) ?
-          `GH₵${Number(item.unitPrice).toFixed(2)}` : '',
-        unitPrice: Number(item.discountedUnitPrice),
-        priceText: `GH₵${Number(item.discountedUnitPrice).toFixed(2)}`
+        unitPrice: Number(item.unitPrice),
+        priceText: `GH₵${Number(item.unitPrice).toFixed(2)}`
       })) : order.items,
-      subtotalGHS: Number(result.subtotal_ghs ?? order.subtotalGHS),
-      discountGHS: Number(result.discount_ghs ?? 0),
+      subtotalGHS: Number(result.total_ghs ?? order.subtotalGHS),
       totalGHS: Number(result.total_ghs ?? order.totalGHS),
       paystackReference: result.reference || ''
     };

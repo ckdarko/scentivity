@@ -1,0 +1,12 @@
+/* Keep the existing holiday caption/banner visible across desktops, laptops and mobile.
+   Contains no special price promotions or checkout/stock modifications. */
+body .scentivity-holiday-marquee,
+body .scentivity-holiday-notice {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+body .scentivity-holiday-marquee { display: block !important; width:100%; }
+body .scentivity-holiday-notice { display: grid !important; }
+@media (max-width: 640px) {
+  body .scentivity-holiday-notice { grid-template-columns: minmax(0, 1fr) !important; }
+}
