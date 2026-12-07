@@ -1,0 +1,30 @@
+/* Scentivity sale desktop/mobile announcement and pricing — 7 December 2026 */
+#scentivityHolidayMarquee.sc-promo-visible {
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;z-index:80!important;width:100%!important;
+  min-height:40px!important;overflow:hidden!important;
+  background:linear-gradient(100deg,#520021,#9d0048,#520021)!important;color:#fff!important;
+}
+#scentivityHolidayNotice.sc-sale-notice-visible {
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:calc(100% - 30px)!important;max-width:1140px!important;
+  margin:16px auto 20px!important;position:relative!important;z-index:3!important;
+}
+#scentivityHolidayNotice .sc-sale-disclaimer{font-size:.82rem;color:#7d4261;opacity:.9}
+.sc-sale-original del{color:#846b77;text-decoration:line-through;text-decoration-thickness:1.5px;font-size:.78em;margin-right:4px}
+.sc-sale-now{font-weight:800;color:#a70050!important}
+.sc-sale-tag{display:block;font-size:.65rem;line-height:1.4;color:#8b0047;font-weight:700;margin-top:2px}
+.compact-product-bottom strong:has(.sc-sale-now),.showcase-bottom strong:has(.sc-sale-now){line-height:1.25;min-width:0}
+.sc-checkout-discount-note{padding:8px 10px;background:#fff0f7;border-left:3px solid #b30055;border-radius:8px;font-size:.79rem;line-height:1.4;color:#7f0037;margin:7px 0 12px}
+.sc-cart-savings{margin:6px 0 11px;color:#8a0048;font-size:.83rem;font-weight:700}
+.cart-price-line .sc-sale-tag{font-size:.69rem}
+.sc-product-detail-sale{margin:12px 0;padding:12px 15px;background:#fff4f8;border-radius:12px;border:1px solid #f1c1d4}
+.sc-product-detail-sale .sc-sale-original,.sc-product-detail-sale .sc-sale-now{display:inline-block;margin-right:7px;font-size:1.15rem}
+@media(min-width:701px){
+ #scentivityHolidayMarquee.sc-promo-visible{display:block!important}
+ #scentivityHolidayNotice.sc-sale-notice-visible{display:block!important}
+}
+@media(max-width:700px){
+ #scentivityHolidayNotice.sc-sale-notice-visible{width:calc(100% - 20px)!important;margin:10px auto 14px!important;padding:12px!important}
+ .sc-sale-tag{font-size:.61rem}
+}

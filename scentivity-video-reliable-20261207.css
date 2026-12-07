@@ -1,0 +1,10 @@
+/* Video stays visible even on slow connections; its poster remains displayed. */
+#homepageVideoSection .homepage-video-card{position:relative;min-height:180px}
+#homepageVideoSection video{display:block;max-width:100%;width:100%;height:auto;min-height:180px;object-fit:cover}
+#homepageVideoSection .sc-video-play-button:not([hidden]){display:block}
+#homepageVideoSection .sc-video-play-button{
+  position:absolute;bottom:16px;left:16px;z-index:8;
+  border:1px solid #fff;background:rgba(87,0,43,.9);color:#fff;padding:10px 15px;
+  border-radius:40px;font:700 .85rem Inter,Arial,sans-serif;cursor:pointer;
+  box-shadow:0 4px 16px rgba(0,0,0,.18)
+}

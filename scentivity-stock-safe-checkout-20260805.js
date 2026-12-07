@@ -245,9 +245,24 @@
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.authorization_url) {
-      throw new Error(result.error || 'Online payment is not ready yet. Please check Paystack setup or choose Pay on pickup.');
+      throw new Error(result.error || 'Online payment is not ready yet. Please check Paystack setup.');
     }
-    localStorage.setItem('scentivityLastOrder', JSON.stringify({ ...order, paystackReference: result.reference || '' }));
+    // Persist the server-verified charge, not the undiscounted browser cart total.
+    const receipt = {
+      ...order,
+      items: Array.isArray(result.priced_items) ? result.priced_items.map(item => ({
+        ...item,
+        originalPriceText: Number(item.discountedUnitPrice) < Number(item.unitPrice) ?
+          `GH₵${Number(item.unitPrice).toFixed(2)}` : '',
+        unitPrice: Number(item.discountedUnitPrice),
+        priceText: `GH₵${Number(item.discountedUnitPrice).toFixed(2)}`
+      })) : order.items,
+      subtotalGHS: Number(result.subtotal_ghs ?? order.subtotalGHS),
+      discountGHS: Number(result.discount_ghs ?? 0),
+      totalGHS: Number(result.total_ghs ?? order.totalGHS),
+      paystackReference: result.reference || ''
+    };
+    localStorage.setItem('scentivityLastOrder', JSON.stringify(receipt));
     window.location.href = result.authorization_url;
   }
 
