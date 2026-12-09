@@ -1,4 +1,4 @@
-/* Scentivity online sale 2026-12-08 (GH₵75 inclusive in GH₵10 tier).
+/* Scentivity online sale 2026-12-08 (GH₵100 inclusive in GH₵10 tier).
  * Cosmetic prices only: never edits stored product data or localStorage cart amounts.
  * Checkout recalculates the same offer independently on the Netlify server.
  */
@@ -7,7 +7,7 @@
   if (window.__scentivityOnlineSale20261208) return;
   window.__scentivityOnlineSale20261208 = true;
   const CART_STORAGE_KEY = 'scentivityCartV1';
-  const TIER = 75;
+  const TIER = 100;
   const MIN_FINAL = 1;
   const MONEY = n => `GH₵${Number(n).toLocaleString('en-GH', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
   const parseMoney = raw => {

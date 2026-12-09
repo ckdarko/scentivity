@@ -1,6 +1,6 @@
 // Scentivity: server-verified holiday discount, 08 December 2026.
-// Card/MoMo: GHS10 off a single regular product priced GHS75 or less;
-// GHS20 off a regular product priced above GHS75. No additional
+// Card/MoMo: GHS10 off a single regular product priced GHS100 or less;
+// GHS20 off a regular product priced above GHS100. No additional
 // discount for pre-discounted combos/custom bundles. Only Card and MoMo accepted.
 'use strict';
 const PAYSTACK_INITIALIZE_URL = 'https://api.paystack.co/transaction/initialize';
@@ -62,7 +62,7 @@ function validQty(raw) {
   const n = Number(raw);
   return Number.isInteger(n) && n >= 1 && n <= 100 ? n : null;
 }
-function discountForUnit(ghs) { return Math.min(ghs - MIN_UNIT_PRICE_GHS, ghs <= 75 ? 10 : 20); }
+function discountForUnit(ghs) { return Math.min(ghs - MIN_UNIT_PRICE_GHS, ghs <= 100 ? 10 : 20); }
 function isBundle(item) { return ['combo','bundle','custom bundle'].includes(normalize(item.itemType || item.type || 'product')); }
 function resolveCustomBundle(item, products) {
   // The existing storefront builds bundles from product NAMEs joined by ' + '.
