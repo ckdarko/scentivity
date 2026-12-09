@@ -1,0 +1,61 @@
+/* Scentivity Christmas Corner Ribbon — presentation only.
+   Works automatically for product cards loaded by Load More and Customer Favorites.
+   Does not change images, product data, prices, or checkout logic. */
+
+/* Use the existing product-image containers so the ribbon stays inside each card. */
+#productGrid .compact-product-image,
+#homepageProductSlides .showcase-image-wrap,
+#productPageContent .product-detail-media,
+#productPageContent .related-product-card,
+.product-detail-content .related-product-card,
+.related-products-grid .related-product-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* One red Christmas corner ribbon, kept away from availability labels on the left. */
+#productGrid .compact-product-image::after,
+#homepageProductSlides .showcase-image-wrap::after,
+#productPageContent .product-detail-media::after,
+#productPageContent .related-product-card::after,
+.product-detail-content .related-product-card::after,
+.related-products-grid .related-product-card::after {
+  content: "XMAS SALE";
+  position: absolute;
+  top: 18px;
+  right: -41px;
+  width: 150px;
+  box-sizing: border-box;
+  padding: 7px 0;
+  transform: rotate(45deg);
+  transform-origin: center;
+  background: linear-gradient(110deg, #ae001a, #e42536 65%, #b0001d);
+  color: #fff;
+  border-top: 1px solid rgba(255, 228, 159, 0.85);
+  border-bottom: 1px solid rgba(255, 228, 159, 0.85);
+  box-shadow: 0 3px 10px rgba(80, 0, 18, .25);
+  font: 800 11px/1.2 system-ui, -apple-system, Segoe UI, Arial, sans-serif;
+  letter-spacing: .065em;
+  text-align: center;
+  white-space: nowrap;
+  z-index: 20;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Smaller ribbons for narrow mobile product tiles. */
+@media (max-width: 600px) {
+  #productGrid .compact-product-image::after,
+  #homepageProductSlides .showcase-image-wrap::after,
+  #productPageContent .related-product-card::after,
+  .product-detail-content .related-product-card::after,
+  .related-products-grid .related-product-card::after {
+    top: 13px;
+    right: -34px;
+    width: 125px;
+    padding: 6px 0;
+    font-size: 9px;
+    letter-spacing: .03em;
+  }
+}
