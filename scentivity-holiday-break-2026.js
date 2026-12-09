@@ -25,9 +25,10 @@
   ];
   const scrollTextAfter = [
     'HOLIDAY SALE IS HERE! ✨',
-    'Make December smell amazing with Scentivity 💖',
-    'End-of-year scents, gifts & sweet deals 🎁',
-    'Shop your favourites today! 🛍️'
+    'SAVE GH₵10 ON EACH PRODUCT GH₵75 OR LESS',
+    'SAVE GH₵20 ON EACH PRODUCT ABOVE GH₵75',
+    'DISCOUNTS FOR ONLINE CARD & MOMO PAYMENTS ONLY 💳',
+    'SHOP YOUR FAVOURITE SCENTS TODAY! 🎁'
   ];
 
   function renderMarquee(paused) {

@@ -1,0 +1,10 @@
+/* Scentivity seasonal price presentation — payment eligibility is in the top moving banner ONLY */
+.sc-online-original{display:inline-block;margin-right:.25rem;white-space:nowrap}
+.sc-online-original del{color:#806b76;font-size:.81em;text-decoration:line-through;text-decoration-thickness:1.5px}
+.sc-online-now{display:inline-block;color:#a5004f;font-weight:800;white-space:nowrap}
+.compact-product-bottom strong:has(.sc-online-now),.showcase-bottom strong:has(.sc-online-now){line-height:1.36;min-width:0;flex-wrap:wrap}
+.cart-price-line:has(.sc-online-now){display:block;line-height:1.35}
+.cart-price-line .sc-online-now{font-weight:800}
+.product-detail-price:has(.sc-online-now),.sc-online-detail-fallback{display:block;line-height:1.5}
+.product-detail-price .sc-online-original,.product-detail-price .sc-online-now{font-size:1.12em}
+@media(max-width:700px){.sc-online-original del{font-size:.76em}.sc-online-now{font-size:.95em}}

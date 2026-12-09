@@ -245,15 +245,17 @@
     if (!response.ok || !result.authorization_url) {
       throw new Error(result.error || 'Online payment is not ready yet. Please check Paystack setup.');
     }
-    // Persist current server-verified catalogue prices, without seasonal discounts.
+    // Record the verified Paystack price for receipt display, without changing saved catalogue or cart prices.
     const receipt = {
       ...order,
       items: Array.isArray(result.priced_items) ? result.priced_items.map(item => ({
         ...item,
-        unitPrice: Number(item.unitPrice),
-        priceText: `GH₵${Number(item.unitPrice).toFixed(2)}`
+        originalUnitPrice: Number(item.unitPrice),
+        unitPrice: Number(item.discountedUnitPrice ?? item.unitPrice),
+        priceText: `GH₵${Number(item.discountedUnitPrice ?? item.unitPrice).toFixed(2)}`
       })) : order.items,
-      subtotalGHS: Number(result.total_ghs ?? order.subtotalGHS),
+      subtotalGHS: Number(result.subtotal_ghs ?? order.subtotalGHS),
+      discountGHS: Number(result.discount_ghs ?? 0),
       totalGHS: Number(result.total_ghs ?? order.totalGHS),
       paystackReference: result.reference || ''
     };

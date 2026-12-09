@@ -1,5 +1,7 @@
-// Scentivity checkout: Card and MoMo only, full regular catalogue pricing.
-// Catalog prices and stock are verified server-side before creating payments.
+// Scentivity: server-verified holiday discount, 08 December 2026.
+// Card/MoMo: GHS10 off a single regular product priced GHS75 or less;
+// GHS20 off a regular product priced above GHS75. No additional
+// discount for pre-discounted combos/custom bundles. Only Card and MoMo accepted.
 'use strict';
 const PAYSTACK_INITIALIZE_URL = 'https://api.paystack.co/transaction/initialize';
 const PRODUCTS_PATH = 'data/products.json';
@@ -37,7 +39,7 @@ async function getCatalog() {
   const branch = process.env.GITHUB_BRANCH || 'main';
   const response = await fetch(`https://api.github.com/repos/${repo}/contents/${PRODUCTS_PATH}?ref=${encodeURIComponent(branch)}`, {
     headers: { Authorization: `Bearer ${token}`, Accept:'application/vnd.github+json',
-      'X-GitHub-Api-Version':'2022-11-28','User-Agent':'scentivity-regular-price-checkout' }
+      'X-GitHub-Api-Version':'2022-11-28','User-Agent':'scentivity-sale-checkout' }
   });
   if (!response.ok) throw new Error(`Unable to read current product prices (${response.status})`);
   const result = await response.json();
@@ -60,6 +62,7 @@ function validQty(raw) {
   const n = Number(raw);
   return Number.isInteger(n) && n >= 1 && n <= 100 ? n : null;
 }
+function discountForUnit(ghs) { return Math.min(ghs - MIN_UNIT_PRICE_GHS, ghs <= 75 ? 10 : 20); }
 function isBundle(item) { return ['combo','bundle','custom bundle'].includes(normalize(item.itemType || item.type || 'product')); }
 function resolveCustomBundle(item, products) {
   // The existing storefront builds bundles from product NAMEs joined by ' + '.
@@ -77,7 +80,7 @@ function resolveCustomBundle(item, products) {
   return Math.max(MIN_UNIT_PRICE_GHS, Math.round(price - Math.round(price * discount)));
 }
 function priceOrder(items, catalog) {
-  let totalPesewas = 0;
+  let subtotalPesewas = 0, paidPesewas = 0;
   const pricedItems = [];
   // Aggregate quantities per actual product to avoid splitting cart lines to bypass stock.
   const totalsByProduct = new Map();
@@ -85,7 +88,7 @@ function priceOrder(items, catalog) {
     if (!item || !cleanText(item.name)) throw new Error('Invalid cart item');
     const quantity = validQty(item.quantity);
     if (quantity === null) throw new Error('Invalid quantity in cart');
-    let unitPrice, originalProduct = null;
+    let unitPrice, finalUnit, originalProduct = null;
     if (isBundle(item)) {
       const combo = catalog.combos.find(c => normalize(c.name) === normalize(item.name));
       if (combo) {
@@ -94,27 +97,33 @@ function priceOrder(items, catalog) {
         unitPrice = resolveCustomBundle(item,catalog.products);
       } else throw new Error(`Could not verify combo: ${cleanText(item.name)}`);
       if (!Number.isFinite(unitPrice) || unitPrice < MIN_UNIT_PRICE_GHS) throw new Error('Combo price is unavailable');
+      finalUnit = unitPrice; // no stacking the online offer with existing combo/bundle discount
     } else {
       originalProduct = findProduct(catalog.products,item);
       if (!originalProduct) throw new Error(`Product not found in current catalog: ${cleanText(item.name)}`);
       unitPrice = money(originalProduct.price);
       if (!Number.isFinite(unitPrice) || unitPrice < MIN_UNIT_PRICE_GHS) throw new Error(`Price unavailable: ${cleanText(item.name)}`);
+      finalUnit = Math.max(MIN_UNIT_PRICE_GHS, unitPrice - discountForUnit(unitPrice));
       totalsByProduct.set(originalProduct, (totalsByProduct.get(originalProduct) || 0) + quantity);
     }
-    const unitPesewas = toPesewas(unitPrice);
-    totalPesewas += unitPesewas * quantity;
+    const originalUnitPesewas = toPesewas(unitPrice), paidUnitPesewas = toPesewas(finalUnit);
+    subtotalPesewas += originalUnitPesewas * quantity;
+    paidPesewas += paidUnitPesewas * quantity;
     pricedItems.push({
       key:cleanText(item.key || item.id || ''), id:cleanText(item.id || ''), slug:cleanText(item.slug || ''),
       name:cleanText(item.name), size:cleanText(item.size), itemType:cleanText(item.itemType || 'product'),
       includedItems:cleanText(item.includedItems || ''), quantity,
-      unitPrice, priceText:`GH₵${unitPrice.toFixed(2)}`
+      unitPrice:unitPrice, discountedUnitPrice:finalUnit,
+      priceText:`GH₵${unitPrice.toFixed(2)}`,
+      discountAmount: Number((unitPrice-finalUnit).toFixed(2))
     });
   }
   for (const [product, quantity] of totalsByProduct) {
     const stock = getStock(product);
     if (stock !== null && quantity > stock) throw new Error(`${cleanText(product.name)} has only ${stock} in stock.`);
   }
-  return { totalGHS:totalPesewas/100, items:pricedItems };
+  return { originalGHS:subtotalPesewas/100, paidGHS:paidPesewas/100,
+    discountGHS:(subtotalPesewas-paidPesewas)/100, items:pricedItems };
 }
 exports.handler = async function handler(event) {
   if (event.httpMethod === 'OPTIONS') return jsonResponse(200,{ok:true});
@@ -140,13 +149,13 @@ exports.handler = async function handler(event) {
     // Read the latest product prices and stock from GitHub and calculate on the server.
     priced=priceOrder(order.items,await getCatalog());
   } catch(e) { return jsonResponse(409,{error:e.message || 'Could not verify current product prices.'}); }
-  const amount = toPesewas(priced.totalGHS);
+  const amount = toPesewas(priced.paidGHS);
   if (amount < 100) return jsonResponse(400,{error:'Order total is too low.'});
   const reference=`SCENTIVITY-${Date.now()}-${Math.random().toString(36).slice(2,8).toUpperCase()}`;
   const phoneDigits=phone.replace(/\D/g,'').slice(-12) || reference.toLowerCase();
   const email=cleanText(customer.email) || `customer-${phoneDigits}@scentivitygh.com`;
   const siteUrl=process.env.URL || process.env.DEPLOY_PRIME_URL || 'https://scentivitygh.com';
-  const cartSummary=priced.items.map(x=>`${x.name}${x.size ? ` (${x.size})` : ''} x${x.quantity}: GH₵${x.unitPrice.toFixed(2)}/unit`).join('; ');
+  const cartSummary=priced.items.map(x=>`${x.name}${x.size ? ` (${x.size})` : ''} x${x.quantity}: GH₵${x.discountedUnitPrice.toFixed(2)}/unit`).join('; ');
   const payload={
     email, amount:String(amount), currency:'GHS', reference,
     callback_url:`${siteUrl.replace(/\/$/,'')}/thank-you.html`,
@@ -155,7 +164,7 @@ exports.handler = async function handler(event) {
       business:'Scentivity', customer_name:name, customer_phone:phone,
       fulfillment:cleanText(order.fulfillment), delivery_address:cleanText(order.deliveryAddress),
       pickup_location:cleanText(order.pickupLocation), order_notes:cleanText(order.notes),
-      subtotal_ghs:priced.totalGHS, total_ghs:priced.totalGHS,
+      subtotal_ghs:priced.originalGHS, discount_ghs:priced.discountGHS, total_ghs:priced.paidGHS,
       payment_method:method, cart_items:cartSummary, items:priced.items,
       delivery_fee_note:'Delivery fee applies to delivery orders and will be determined after checkout based on location.',
       custom_fields: [
@@ -177,7 +186,7 @@ exports.handler = async function handler(event) {
       return jsonResponse(502,{error:cleanText(data.message) || 'Paystack could not initialize payment.'});
     }
     return jsonResponse(200,{authorization_url:data.data.authorization_url,
-      access_code:data.data.access_code,reference,
-      total_ghs:priced.totalGHS,priced_items:priced.items});
+      access_code:data.data.access_code,reference,subtotal_ghs:priced.originalGHS,
+      discount_ghs:priced.discountGHS,total_ghs:priced.paidGHS,priced_items:priced.items});
   } catch(error) { return jsonResponse(500,{error:error.message || 'Payment initialization failed.'}); }
 };
