@@ -1,6 +1,16 @@
 {
   "pendingFeedback": [
     {
+      "id": "feedback-1797140389546",
+      "name": "Robertlaw",
+      "rating": 2,
+      "productsPurchased": "",
+      "message": "Sveiki, es gribēju zināt savu cenu.",
+      "approved": false,
+      "date": "2026-12-13T05:39:49.546Z",
+      "source": "customer_submission"
+    },
+    {
       "id": "feedback-1797093115735",
       "name": "Aureliahzil",
       "rating": 4,
