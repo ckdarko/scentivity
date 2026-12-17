@@ -1,6 +1,16 @@
 {
   "pendingFeedback": [
     {
+      "id": "feedback-1797512837088",
+      "name": "Robertlaw",
+      "rating": 3,
+      "productsPurchased": "",
+      "message": "Hi, მინდოდა ვიცოდე თქვენი ფასი.",
+      "approved": false,
+      "date": "2026-12-17T13:07:17.088Z",
+      "source": "customer_submission"
+    },
+    {
       "id": "feedback-1797492056518",
       "name": "Gemma Marshall",
       "rating": 4,
