@@ -1,6 +1,16 @@
 {
   "pendingFeedback": [
     {
+      "id": "feedback-1798211154405",
+      "name": "Robertlaw",
+      "rating": 2,
+      "productsPurchased": "",
+      "message": "Ndewo, achọrọ m ịmara ọnụahịa gị.",
+      "approved": false,
+      "date": "2026-12-25T15:05:54.405Z",
+      "source": "customer_submission"
+    },
+    {
       "id": "feedback-1798093441985",
       "name": "Leonardo",
       "rating": 2,
