@@ -1,6 +1,16 @@
 {
   "pendingFeedback": [
     {
+      "id": "feedback-1798439014800",
+      "name": "Robertlaw",
+      "rating": 3,
+      "productsPurchased": "",
+      "message": "Hæ, ég vildi vita verð þitt.",
+      "approved": false,
+      "date": "2026-12-28T06:23:34.800Z",
+      "source": "customer_submission"
+    },
+    {
       "id": "feedback-1798329792130",
       "name": "JamesAlkaf",
       "rating": 3,
